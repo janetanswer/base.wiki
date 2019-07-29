@@ -2,7 +2,37 @@
 - HTTP   
 HyperText Transfer Protocol. 超文本传输协议. HTTP 是一个用在计算机世界里的协议，它确立了一种计算机之间交流通信的规范，以及相关的各种控制和错误处理方式。
 
+```diff
+- 在浏览器里点击页面链接后发生了哪些事情？
++ DNS解析、失败进入错误页面、成功先从CDN获取缓存，没有缓存或者失效，回源到服务器，路由到Nginx接入层，有缓存直接返回，没缓存由web服务器交给应用服务器处理，结果原路返回，CDN加入缓存。
+```
 
+- HTTP报文格式
+
+HTTP请求头部信息：  
+    
+![HTTP请求头部信息](https://github.com/janetanswer/base/blob/master/WikiImage/HTTP%E8%AF%B7%E6%B1%82%E5%A4%B4%E9%83%A8.png)
+
+样例：  
+GET /09-1 HTTP/1.1  
+Host: www.chrono.com  
+Content-Length: 17
+
+
+Tips：  
+Host字段是HTTP/1.1规范里要求必须出现的字段。 
+Content-Length：标识报文的长度。   
+在Nginx里，默认的请求头大小不能超过8K。  
+常用的请求有GET、HEAD(只返回响应的头部信息)、POST(提交数据,类似insert)、PUT(修改已提交的数据，类似update)
+
+ 
+
+
+HTTP反馈头部信息：  
+![HTTP反馈头部信息](https://github.com/janetanswer/base/blob/master/WikiImage/HTTP%E5%8F%8D%E9%A6%88%E5%A4%B4%E9%83%A8.png)
+HTTP/1.1 400 Bad Request  
+Server: openresty/1.15.8.1  
+Connection: close
 
 
 
@@ -42,11 +72,11 @@ HyperText Transfer Protocol. 超文本传输协议. HTTP 是一个用在计算�
 - Web服务器后面是Servlet，Servlet再调用application server上的服务吗？
 ```
 
-+ CDN  
+- CDN  
 Content Delivery Network，内容分发网络。它应用了 HTTP 协议里的缓存和代理技术，代替源站响应客户端的请求。
 CDN 也是现在互联网中的一项重要基础设施，除了基本的网络加加速外，还提供负载均衡、安全防护、边缘计算、跨运营商网络等功能，能够成倍地“放大”源站服务器的服务能力，很多云服务商都把 CDN 作为产品的一部分。  
 
-+ HTML  
+- HTML  
 HTML是 HTTP 协议传输的主要内容之一，它描述了超文本页面，用各种“标签”定义文字、图片等资源和排版布局，最终由浏览器“渲染”出可视化页面。广义上的 HTML 通常是指 HTML、JavaScript、CSS 等前端技术的组合，能够实现比传统静态页面更丰富的动态页面。
 
 
@@ -69,13 +99,24 @@ HTML是 HTTP 协议传输的主要内容之一，它描述了超文本页面，�
 - DNS
 Domain Name System
 
+```diff
+- DNS访问的顺序？
++ 浏览器dns缓存、操作系统缓存、本机hosts文件、dns服务器
+```
+
 - URL
 Uniform Resource Identifier，统一资源标识符
-http://nginx.org/en/download.html
-URI 主要有三个基本的部分构成：
-协议名：即访问该资源应当使用的协议，在这里是“http”；
-主机名：即互联网上主机的标记，可以是域名或 IP 地址，在这里是“nginx.org”；
-路径：即资源在主机上的位置，使用“/”分隔多级目录，在这里是“/en/download.html”。
+![URL组成](https://github.com/janetanswer/base/blob/master/WikiImage/URL%E7%BB%84%E6%88%90.png)
+Schema: 协议，表示资源应该使用哪种协议来访问，HTTP、FTP、FILE等  
+分隔符://  
+host:port：主机和端口  
+path:资源路径，以“/”开始  
+查询参数:以?开始，是多个“key=value”的字符串，用"&"连接  
+
+样例：http://www.chrono.com:8080/11-1?uid=1234&name=mario&referer=xxx
+
+
+
 
 - HTTPS  
 HTTP over SSL/TLS，也就是运行在 SSL/TLS 协议上的 HTTP，HTTPS 相当于“HTTP+SSL/TLS+TCP/IP”
