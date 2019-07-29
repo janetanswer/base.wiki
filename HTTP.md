@@ -30,10 +30,19 @@ Content-Length：标识报文的长度。
 
 HTTP反馈头部信息：  
 ![HTTP反馈头部信息](https://github.com/janetanswer/base/blob/master/WikiImage/HTTP%E5%8F%8D%E9%A6%88%E5%A4%B4%E9%83%A8.png)
+
+样例:  
 HTTP/1.1 400 Bad Request  
 Server: openresty/1.15.8.1  
 Connection: close
 
+Tips:  
+RFC把状态码分为五类，有41个状态码  
+1XX：表示还需要后续的操作  
+2XX：成功。“200 OK” 成功；“204 NoContent” 成功，只有头部数据；“206 Partial Content” 断点续传。  
+3XX：资源发生变动，需要客户端重新发送请求  
+4XX：客户端错误，请求报文有误  
+5XX：服务器错误。  
 
 
 # HTTP相关知识  
@@ -112,10 +121,8 @@ Schema: 协议，表示资源应该使用哪种协议来访问，HTTP、FTP、FI
 host:port：主机和端口  
 path:资源路径，以“/”开始  
 查询参数:以?开始，是多个“key=value”的字符串，用"&"连接  
-
-样例：http://www.chrono.com:8080/11-1?uid=1234&name=mario&referer=xxx
-
-
+样例：http://www.chrono.com:8080/11-1?uid=1234&name=mario&referer=xxx  
+在URL里只能使用ASCII码，但如果要在URL里使用英语以外的其它语言，用%进行转译，例如空格会被转义成%20,中文用UTF-8编码后再转义，如“银河”会转义成“%E9%93%B6%E6%B2%B3”
 
 
 - HTTPS  
