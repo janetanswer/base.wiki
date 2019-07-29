@@ -44,14 +44,52 @@ HyperText Transfer Protocol. 超文本传输协议. HTTP 是一个用在计算�
 
 + CDN  
 Content Delivery Network，内容分发网络。它应用了 HTTP 协议里的缓存和代理技术，代替源站响应客户端的请求。
-CDN 也是现在互联网中的一项重要基础设施，除了基本的网络加加速外，还提供负载均衡、安全防护、边缘计算、跨运营商网络等功能，能够成倍地“放大”源站服务器的服务能力，很多云服务商都把 CDN 作为产品的一部分。
+CDN 也是现在互联网中的一项重要基础设施，除了基本的网络加加速外，还提供负载均衡、安全防护、边缘计算、跨运营商网络等功能，能够成倍地“放大”源站服务器的服务能力，很多云服务商都把 CDN 作为产品的一部分。  
+
++ HTML  
+HTML是 HTTP 协议传输的主要内容之一，它描述了超文本页面，用各种“标签”定义文字、图片等资源和排版布局，最终由浏览器“渲染”出可视化页面。广义上的 HTML 通常是指 HTML、JavaScript、CSS 等前端技术的组合，能够实现比传统静态页面更丰富的动态页面。
 
 
 
+# HTTP相关协议  
+- HTTP相关协议  
+![HTTP相关协议](https://github.com/janetanswer/base/blob/master/WikiImage/HTTP%E7%9B%B8%E5%85%B3%E5%8D%8F%E8%AE%AE.png)
 
+- TCP/IP
+第一层：链路层，MAC层。传输单位是帧(frame)
+第二层：IP层。传输单位是包(packet)
+第三层：TCP、UDP层。传输单位是段(segment)
+第四层：应用层。传输单位是消息或者报文(message)
 
+```diff
+- DNS和CDN工作在哪一层？
++ 应用层
+```
 
+- DNS
+Domain Name System
 
+- URL
+Uniform Resource Identifier，统一资源标识符
+http://nginx.org/en/download.html
+URI 主要有三个基本的部分构成：
+协议名：即访问该资源应当使用的协议，在这里是“http”；
+主机名：即互联网上主机的标记，可以是域名或 IP 地址，在这里是“nginx.org”；
+路径：即资源在主机上的位置，使用“/”分隔多级目录，在这里是“/en/download.html”。
+
+- HTTPS  
+HTTP over SSL/TLS，也就是运行在 SSL/TLS 协议上的 HTTP，HTTPS 相当于“HTTP+SSL/TLS+TCP/IP”
+SSL 的全称是“Secure Socket Layer”
+TLS，即“Transport Layer Security”
+
+- 代理  
+代理（Proxy）是 HTTP 协议中请求方和应答方中间的一个环节，作为“中转站”，既可以转发客户端的请求，也可以转发服务器的应答。  
+代理有很多的种类，常见的有：
+匿名代理：完全“隐匿”了被代理的机器，外界看到的只是代理服务器；
+透明代理：顾名思义，它在传输过程中是“透明开放”的，外界既知道代理，也知道客户端；
+正向代理：靠近客户端，代表客户端向服务器发送请求；
+反向代理：靠近服务器端，代表服务器响应客户端的请求；
+上一讲提到的 CDN，实际上就是一种代理，它代替源站服务器响应客户端的请求，通常扮演着透明代理和反向代理的角色。
 
 
 
