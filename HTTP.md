@@ -1,4 +1,4 @@
-# HTTP基础知识
+# 1.HTTP基础知识
 ## HTTP定义   
 HyperText Transfer Protocol. 超文本传输协议. HTTP 是一个用在计算机世界里的协议，它确立了一种计算机之间交流通信的规范，以及相关的各种控制和错误处理方式。
 
@@ -44,7 +44,12 @@ RFC把状态码分为五类，有41个状态码
 4XX：客户端错误，请求报文有误  
 5XX：服务器错误。  
 
-## HTTP连接  
+## HTTP连接
+- 我们把HTTP和TCP放在一起说。一次完整的HTTP通信包括建立TCP3次握手建立连接、HTTP一来一回4次通信、4次挥手断开连接。
+![HTTP连接过程](https://github.com/janetanswer/base/blob/master/WikiImage/HTTP%E8%BF%9E%E6%8E%A5.jpg)
+![HTTP连接报文协议](https://github.com/janetanswer/base/blob/master/WikiImage/HTTP%E8%BF%9E%E6%8E%A52.jpg)
+![HTTP连接报文](https://github.com/janetanswer/base/blob/master/WikiImage/HTTP%E8%BF%9E%E6%8E%A53.jpg)
+  
 - HTTP协议最早是无连接的，每次发送请求前要先于服务器建立连接、收到响应报文后立即关闭连接，这种称为“短连接”。    
 - 在HTTP/1.1里改成默认启动keepalive长连接机制，不需要用什么特殊的头字段指定（也可以在头里指定用长连接机制： “Connection: keep-alive”），只要向服务器发送了第一次请求，后续的请求都会重复利用第一次打开的TCP连接，也就是长连接，在这个连接上收发数据。但是一直不关闭连接也有问题，如果有大量的空闲长连接只连不发，就会很快耗尽服务器资源。
 - 利用HTTP长连接特性对服务器发起大量请求，导致服务器最终耗尽资源，停止服务，就是常说的DDos。
@@ -55,7 +60,7 @@ RFC把状态码分为五类，有41个状态码
 
 
 
-# HTTP相关知识  
+# 2.HTTP相关知识  
 - HTTP相关知识点  
 ![HTTP相关知识点](https://github.com/janetanswer/base/blob/master/WikiImage/HTTP%E7%9B%B8%E5%85%B3%E6%A6%82%E5%BF%B5.png)
 
@@ -100,7 +105,7 @@ HTML是 HTTP 协议传输的主要内容之一，它描述了超文本页面，�
 
 
 
-# HTTP相关协议  
+# 3.HTTP相关协议  
 - HTTP相关协议  
 ![HTTP相关协议](https://github.com/janetanswer/base/blob/master/WikiImage/HTTP%E7%9B%B8%E5%85%B3%E5%8D%8F%E8%AE%AE.png)
 
