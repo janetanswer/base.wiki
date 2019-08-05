@@ -1,6 +1,6 @@
 ## 参考文档
 http://hc.apache.org/httpcomponents-client-4.5.x/tutorial/html/fundamentals.html  
-https://tuxq5721.iteye.com/blog/1979655
+http://www.360doc.com/content/15/1111/11/7826390_512298216.shtml
 
 ## HttpClient
 + HttpClient is expected to transmit the request to the target server return a corresponding response object, or throw an exception if execution was unsuccessful.    
@@ -106,3 +106,40 @@ FileEntity entity = new FileEntity(file,
 HttpPost httppost = new HttpPost("http://localhost/action.do");
 httppost.setEntity(entity);
 ```
+
+## Response Handlers
+The simplest and the most convenient way to handle responses is by using the ResponseHandler interface, which includes the handleResponse(HttpResponse response) method. This method completely relieves the user from having to worry about connection management. When using a ResponseHandler, HttpClient will automatically take care of ensuring release of the connection back to the connection manager regardless whether the request execution succeeds or causes an exception.    
+处理response最简单方便的方式是使用**ResponseHandler**接口，它包含了一个**handleResponse(HttpResponse response)**方法，这个方法能够让用户完全不要担心连接的管理，当使用了ResponseHandler，HttpClient 将自动确保释放连接到连接管理器中，而不管请求执行是否成功或引发异常。  
+
+```
+CloseableHttpClient httpclient = HttpClients.createDefault();
+HttpGet httpget = new HttpGet("http://localhost/json");
+
+ResponseHandler<MyJsonObject> rh = new ResponseHandler<MyJsonObject>() {
+
+    @Override
+    public JsonObject handleResponse(
+            final HttpResponse response) throws IOException {
+        StatusLine statusLine = response.getStatusLine();
+        HttpEntity entity = response.getEntity();
+        if (statusLine.getStatusCode() >= 300) {
+            throw new HttpResponseException(
+                    statusLine.getStatusCode(),
+                    statusLine.getReasonPhrase());
+        }
+        if (entity == null) {
+            throw new ClientProtocolException("Response contains no content");
+        }
+        Gson gson = new GsonBuilder().create();
+        ContentType contentType = ContentType.getOrDefault(entity);
+        Charset charset = contentType.getCharset();
+        Reader reader = new InputStreamReader(entity.getContent(), charset);
+        return gson.fromJson(reader, MyJsonObject.class);
+    }
+};
+MyJsonObject myjson = client.execute(httpget, rh);
+```
+
+
+
+
