@@ -56,3 +56,23 @@ System.out.println(myEntity.getContentLength());
 System.out.println(EntityUtils.toString(myEntity));
 //17
 System.out.println(EntityUtils.toByteArray(myEntity).length);
+```
++ In order to ensure proper release of system resources one must close either the content stream associated with the entity or the response itself
+```diff
+CloseableHttpClient httpclient = HttpClients.createDefault();
+HttpGet httpget = new HttpGet("http://localhost/");
+CloseableHttpResponse response = httpclient.execute(httpget);
+try {
+    HttpEntity entity = response.getEntity();
+    if (entity != null) {
+        InputStream instream = entity.getContent();
+        try {
+            // do something useful
+        } finally {
+            instream.close();
+        }
+    }
+} finally {
+    response.close();
+}
+```
