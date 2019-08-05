@@ -1,3 +1,7 @@
+## 参考文档
+http://hc.apache.org/httpcomponents-client-4.5.x/tutorial/html/fundamentals.html  
+https://tuxq5721.iteye.com/blog/1979655
+
 ## HttpClient
 + HttpClient is expected to transmit the request to the target server return a corresponding response object, or throw an exception if execution was unsuccessful.    
 HttpClient是用于将Http请求发给服务端并获取反馈结果。
@@ -59,27 +63,6 @@ System.out.println(EntityUtils.toByteArray(myEntity).length);
 ```
 + In order to ensure proper release of system resources one must close either the content stream associated with the entity or the response itself  
 建议调用完成后，尽快关闭资源。InputStream的关闭和http response的关闭是有区别的：关闭InputStream是可以保持住底层的socket连接的，只是消费entity content，而http response的关闭是会立即关闭底层的socket连接。  
-+ When working with streaming entities, one can use the **EntityUtils#consume(HttpEntity)** method to ensure that the entity content has been fully consumed and the underlying stream has been closed.  
-建议使用EntityUtils#consume(HttpEntity)方法来确保stream entity被消费和关闭了
-```
-StringEntity myEntity = new StringEntity("important message", 
-   ContentType.create("text/plain", "UTF-8"));
-System.out.println(EntityUtils.toString(myEntity));
-```
-+ There can be situations, however, when only a small portion of the entire response content needs to be retrieved and the performance penalty for consuming the remaining content and making the connection reusable is too high, in which case one can terminate the content stream by closing the response.
-```
-CloseableHttpClient httpclient = HttpClients.createDefault();
-HttpGet httpget = new HttpGet("http://localhost/");
-CloseableHttpResponse response = httpclient.execute(httpget);
-try {
-    HttpEntity entity = response.getEntity();
-    if (entity != null) {
-        InputStream instream = entity.getContent();
-        int byteOne = instream.read();
-        int byteTwo = instream.read();
-        // Do not need the rest
-    }
-} finally {
-    response.close();
-}
-```
+
++ HttpClient also comes with the EntityUtils class, which exposes several static methods to more easily read the content or information from an entity. Instead of reading the java.io.InputStream directly, one can retrieve the whole content body in a string / byte array by using the methods from this class. However, the use of EntityUtils is strongly discouraged unless the response entities originate from a trusted HTTP server and are known to be of limited length.  
+EntityUtils 提供了一些静态方法，可以更加容易地从实体中读取内容或信息。代替直接读取 java.io.InputStream，也可以使用这个类中的方法以字符串/字节数组的形式获取整个内容体。然而，在不能保证服务端是可信的且已知的长度限制的情况下，EntityUtils的使用是强烈不鼓励的
