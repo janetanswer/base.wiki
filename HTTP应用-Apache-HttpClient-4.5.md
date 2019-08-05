@@ -57,8 +57,17 @@ System.out.println(EntityUtils.toString(myEntity));
 //17
 System.out.println(EntityUtils.toByteArray(myEntity).length);
 ```
-+ In order to ensure proper release of system resources one must close either the content stream associated with the entity or the response itself
-```diff
++ In order to ensure proper release of system resources one must close either the content stream associated with the entity or the response itself  
+建议调用完成后，尽快关闭资源。InputStream的关闭和http response的关闭是有区别的：关闭InputStream是可以保持住底层的socket连接的，只是消费entity content，而http response的关闭是会立即关闭底层的socket连接。  
++ When working with streaming entities, one can use the **EntityUtils#consume(HttpEntity)** method to ensure that the entity content has been fully consumed and the underlying stream has been closed.  
+建议使用EntityUtils#consume(HttpEntity)方法来确保stream entity被消费和关闭了
+```
+StringEntity myEntity = new StringEntity("important message", 
+   ContentType.create("text/plain", "UTF-8"));
+System.out.println(EntityUtils.toString(myEntity));
+```
++ There can be situations, however, when only a small portion of the entire response content needs to be retrieved and the performance penalty for consuming the remaining content and making the connection reusable is too high, in which case one can terminate the content stream by closing the response.
+```
 CloseableHttpClient httpclient = HttpClients.createDefault();
 HttpGet httpget = new HttpGet("http://localhost/");
 CloseableHttpResponse response = httpclient.execute(httpget);
@@ -66,11 +75,9 @@ try {
     HttpEntity entity = response.getEntity();
     if (entity != null) {
         InputStream instream = entity.getContent();
-        try {
-            // do something useful
-        } finally {
-            instream.close();
-        }
+        int byteOne = instream.read();
+        int byteTwo = instream.read();
+        // Do not need the rest
     }
 } finally {
     response.close();
