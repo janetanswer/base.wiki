@@ -339,3 +339,29 @@ CloseableHttpClient httpclient = HttpClients.custom()
         .setRedirectStrategy(redirectStrategy)
         .build();
 ```
+
+## 连接管理
++ HTTP 连接是复杂的，有状态的，非线程安全的对象，它需要恰当的管理以便正确地执行功能。 “HTTP 连接”一次仅只能由一个执行线程来使用。 HttpClient 采用一个特殊实体来管理访问 HTTP 连接，这被称为 HTTP 连接管理器，ClientConnectionManager接口就是代表。HTTP 连接管理器的目的是作为工厂创建新的 HTTP 连接，管理持久连接的生命周期和同步访问持久连接（确保同一时间仅有一个线程可以访问一个连接）。内部的 HTTP 连接管理器使用 OperatedClientConnection 实例，这个实例为真正的连接扮演了一个代理，来管理连接状态和控制I/O操作的执行。如果一个管理的连接被释放或者被使用者明确地关闭，潜在的连接就会从它的代理分离，退回到管理器中。尽管“服务消费者”仍然保存一个代理实例的引用。它也不能执行任何I/O操作、有意或无意地改变真实连接的状态。
+
+### BasicHttpClientConnectionManager
++ BasicHttpClientConnectionManager是一个简单的连接管理器，它保持一次只有一个连接。尽管这个方法是线程安全的，它也应该一次使用一个线程。BasicHttpClientConnectionManager将会城尝试在同一个路由中随后的请求使用同一个连接.如果持续的连接不匹配连接的请求，他将会关闭现有连接并为给定的路由重新打开。如果连接已经被分配，将会抛出java.lang.IllegalStateException异常，
+
+### PoolingHttpClientConnectionManager
++ 配备了连接池管理器时，比如 PoolingClientConnectionManager， HttpClient 可以被用使用多线程来同时执行多个请求。
++ 这是一个管理客户端连接更复杂的实现。它也为执行多线程的连接请求提供服务。对于每个基本的路由，连接都是池管理的。对于路由的请求，管理器在池中有可用的持久性连接，将被从池中取出连接服务，而不是创建一个新的连接。
++ 对于每一个基本路由(通过多个步骤和跳连接到目标主机称为一个基本路由)，PoolingHttpClientConnectionManager保持着一个最大限制的连接数。默认对每个给定路由将会创建不超过2个的并发连接，一共不会超过 20 个连接。对于真实世界的许多程序，连接数太少了，特别是他们为其服务使用HTTP协议作为传输协议时。
+```
+PoolingHttpClientConnectionManager cm = new PoolingHttpClientConnectionManager();
+// 最大的连接数
+cm.setMaxTotal(200);
+// 每个路由的最大连接数
+cm.setDefaultMaxPerRoute(20);
+// 连接到 localhost:80 最多有50个连接
+HttpHost localhost = new HttpHost("locahost", 80);
+cm.setMaxPerRoute(new HttpRoute(localhost), 50);
+
+CloseableHttpClient httpClient = HttpClients.custom()
+        .setConnectionManager(cm)
+        .build();
+```
++ 如果对于给定路由的所有连接都被使用了，那么连接的请求将会阻塞，直到一个连接被释放回连接池。 它可以通过设置'http.conn-manager.timeout'为一个正数来保证连接管理器不会在连接请求执行时无限期的被阻塞。 如果连接请求不能在给定的时间内被响应，将会抛出ConnectionPoolTimeoutException 异常。
