@@ -1,10 +1,45 @@
 ## 参考文档
 http://hc.apache.org/httpcomponents-client-4.5.x/tutorial/html/fundamentals.html  
 http://www.360doc.com/content/15/1111/11/7826390_512298216.shtml
+https://blog.csdn.net/JavaMoo/article/details/76280782
+https://blog.csdn.net/u011179993/article/details/47123727
 
 ## HttpClient
 + HttpClient is expected to transmit the request to the target server return a corresponding response object, or throw an exception if execution was unsuccessful.    
-HttpClient是用于将Http请求发给服务端并获取反馈结果。
+HttpClient是用于将Http请求发给服务端并获取反馈结果。  
+
++ Generally HttpClient implementations act as a facade to a number of special purpose handler or strategy interface implementations responsible for handling of a particular aspect of the HTTP protocol such as redirect or authentication handling or making decision about connection persistence and keep alive duration. This enables the users to selectively replace default implementation of those aspects with custom, application specific ones.  
+HttpClient实现作为特殊目的的处理器或策略接口的门面，负责处理HTTP协议特定的方面，比如重定向处理，认证处理，为连接持久化做决定或者保持持续连接。这使得用户使用自定义的、应用程序特定方面的实现来取代那些默认的实现。  
+以下例子用于设置keepalive时间的设置：
+```
+ConnectionKeepAliveStrategy keepAliveStrat = new DefaultConnectionKeepAliveStrategy() {
+
+    @Override
+    public long getKeepAliveDuration(
+            HttpResponse response,
+            HttpContext context) {
+        long keepAlive = super.getKeepAliveDuration(response, context);
+        if (keepAlive == -1) {
+            // Keep connections alive 5 seconds if a keep-alive value
+            // has not be explicitly set by the server
+            keepAlive = 5000;
+        }
+        return keepAlive;
+    }
+
+};
+CloseableHttpClient httpclient = HttpClients.custom()
+        .setKeepAliveStrategy(keepAliveStrat)
+        .build();
+```
+
++ HttpClient implementations are expected to be thread safe. It is recommended that the same instance of this class is reused for multiple request executions.  
+HttpClient实现是线程安全的。对于不同的请求执行，这个类的相同实例是可复用的。
+
++ When an instance CloseableHttpClient is no longer needed and is about to go out of scope the connection manager associated with it must be shut down by calling the CloseableHttpClient#close() method.  
+当一个HttpClient实例不再需要时并且它不在连接管理器之内时，必须通过CloseableHttpClient#close()方法关闭。
+
+
 
 ## HTTP request
 + HttpClient supports out of the box all HTTP methods defined in the HTTP/1.1 specification: GET, HEAD, POST, PUT, DELETE, TRACE and OPTIONS. There is a specific class for each method type.: HttpGet, HttpHead, HttpPost, HttpPut, HttpDelete, HttpTrace, and HttpOptions.  
@@ -29,6 +64,8 @@ HttpGet httpget = new HttpGet(uri);
 //stdout>http://www.google.com/search?q=httpclient&btnG=Google+Search&aq=f&oq=
 System.out.println(httpget.getURI());
 ```
+
+
 
 ## HTTP response
 + HTTP response is a message sent by the server back to the client after having received and interpreted a request message. 
@@ -140,6 +177,165 @@ ResponseHandler<MyJsonObject> rh = new ResponseHandler<MyJsonObject>() {
 MyJsonObject myjson = client.execute(httpget, rh);
 ```
 
+## HttpClientContext 
++ 最初，HTTP是被设计成无状态的，面向请求-响应的协议。然而，现实世界中的应用程序经常需要通过一些逻辑相关的请求-响应交换来保持状态信息。 为了使应用程序能够维持一个过程状态， HttpClient允许HTTP请求在一个特定的执行上下文中来执行--称为HTTP上下文。如果相同的上下文在连续请求之间重用，那么多种逻辑相关的请求可以参与到一个逻辑会话中。HTTP上下文功能和java.util.Map<String,Object>很相似。 它仅仅是任意命名参数值的集合。应用程序可以在请求之前填充上下文属性，也可以在执行完成之后来检查上下文属性。  
++ HttpContext能够包含任意的对象，因此在两个不同的线程中共享上下文是不安全的，建议每个线程都一个它自己执行的上下文。  
++ 在HTTP请求执行的这一过程中， HttpClient添加了下列属性到执行上下文中：  
+   + HttpConnection实例代表连接到目标服务器的当前连接。  
+   + HttpHost实例代表连接到目标服务器的当前连接。  
+   + HttpRoute实例代表了完整的连接路由。  
+   + HttpRequest实例代表了当前的HTTP请求。最终的HttpRequest对象在执行上下文中总是准确代表了状态信息，因为它已经发送给了服务器。每个 默认的HTTP/1.0 和 HTTP/1.1使用相对的请求URI，可是，请求以non-tunneling模式通过代理发送时，URI会是绝对的。    
+   + HttpResponse实例代表当前的HTTP响应。  
+   + java.lang.Boolean对象是一个标识，它标志着当前请求是否完整地传输给连接目标。  
+   + RequestConfig代表当前请求配置。  
+   + java.util.List<URI>对象代表一个含有执行请求过程中所有的重定向地址。  
+
+```
+
+/**
+ * This example demonstrates the use of a local HTTP context populated with
+ * custom attributes.
+ */
+public class ClientCustomContext {
+ 
+    public final static void main(String[] args) throws Exception {
+        CloseableHttpClient httpclient = HttpClients.createDefault();
+        try {
+            // Create a local instance of cookie store
+            CookieStore cookieStore = new BasicCookieStore();
+ 
+            // Create local HTTP context
+            HttpClientContext localContext = HttpClientContext.create();
+            // Bind custom cookie store to the local context
+            localContext.setCookieStore(cookieStore);
+ 
+            HttpGet httpget = new HttpGet("http://localhost/");
+            System.out.println("Executing request " + httpget.getRequestLine());
+ 
+            // Pass local context as a parameter
+            CloseableHttpResponse response = httpclient.execute(httpget, localContext);
+            try {
+                System.out.println("----------------------------------------");
+                System.out.println(response.getStatusLine());
+                List<Cookie> cookies = cookieStore.getCookies();
+                for (int i = 0; i < cookies.size(); i++) {
+                    System.out.println("Local cookie: " + cookies.get(i));
+                }
+                EntityUtils.consume(response.getEntity());
+            } finally {
+                response.close();
+            }
+        } finally {
+            httpclient.close();
+        }
+    }
+ 
+}
+
+```
+
+## HttpRequestInterceptor
++ HTTP协议拦截器是一个实现了HTTP协议特定方面的程序。通常协议拦截器将作用于报文的一个特定的首部或一组相关的首部。或者添加一个特定的首部或一组相关的首部到将要发送的报文中。协议拦截器也可以操作报文内含的实体--显而易见的内容解压/压缩就是一个好的例子。包装实体类使用了装饰模式对原始的实体进行装饰。几个协议拦截器能够结合构成一个逻辑单元。
+
++ 协议拦截器能够通过共享信息来合作--比如处理状态--通过HTTP上下文。协议拦截器使用HTTP上下文为一次请求或几个关联请求储存一个处理状态。
+
++ 几个拦截器中被执行的顺序不依靠一个特别的执行上下文状态。如果这些拦截器具有相具有依赖关系，就必须以一个特定的顺序执行。比如希望他们以某个顺序执行，就必须以相同的序列加到协议进程中。
+
++ 协议拦截器必须被实现为线程安全的。类似于servlet，协议拦截器将不会使用多个实例变量，除非访问的这些变量是同步的。
+
+```
+CloseableHttpClient httpclient = HttpClients.custom()
+        .addInterceptorLast(new HttpRequestInterceptor() {
+
+            public void process(
+                    final HttpRequest request,
+                    final HttpContext context) throws HttpException, IOException {
+                AtomicInteger count = (AtomicInteger) context.getAttribute("count");
+                request.addHeader("Count", Integer.toString(count.getAndIncrement()));
+            }
+
+        })
+        .build();
+
+AtomicInteger count = new AtomicInteger(1);
+HttpClientContext localContext = HttpClientContext.create();
+localContext.setAttribute("count", count);
+
+HttpGet httpget = new HttpGet("http://localhost/");
+for (int i = 0; i < 10; i++) {
+    CloseableHttpResponse response = httpclient.execute(httpget, localContext);
+    try {
+        HttpEntity entity = response.getEntity();
+    } finally {
+        response.close();
+    }
+}
+
+```
 
 
+## 异常处理
++ HttpClient 能够抛出两种类型的异常：
+   + java.io.IOException ：在 I/O 失败时，如socket连接超时或被重置的异常；
+   + HttpException：标志 HTTP 请求失败的信号，如违反 HTTP 协议。  
+通常 I/O 错误被认为是非致命的和可以恢复的，而 HTTP 协议错误，则被认为是致命的而且是不能自动恢复的。请注意HttpClient实现了可抛出异常HttpExceptions为ClientProtocolException，也是 java.io.IOException的子类。这使HttpClient使用者能够在一个单一的catch子句中处理 IOException 和HttpException。
 
++ 为了能够使用自定义异常的恢复机制，你必须提供一个HttpRequestRetryHandler接口的实现。  
+```
+HttpRequestRetryHandler myRetryHandler = new HttpRequestRetryHandler() {
+
+    public boolean retryRequest(
+            IOException exception,
+            int executionCount,
+            HttpContext context) {
+        if (executionCount >= 5) {
+            // Do not retry if over max retry count
+            return false;
+        }
+        if (exception instanceof InterruptedIOException) {
+            // Timeout
+            return false;
+        }
+        if (exception instanceof UnknownHostException) {
+            // Unknown host
+            return false;
+        }
+        if (exception instanceof ConnectTimeoutException) {
+            // Connection refused
+            return false;
+        }
+        if (exception instanceof SSLException) {
+            // SSL handshake exception
+            return false;
+        }
+        HttpClientContext clientContext = HttpClientContext.adapt(context);
+        HttpRequest request = clientContext.getRequest();
+        boolean idempotent = !(request instanceof HttpEntityEnclosingRequest);
+        if (idempotent) {
+            // Retry if the request is considered idempotent
+            return true;
+        }
+        return false;
+    }
+
+};
+CloseableHttpClient httpclient = HttpClients.custom()
+        .setRetryHandler(myRetryHandler)
+        .build();
+```
++ 请注意你可以使用StandardHttpRequestRetryHandler代替默认使用的，以便处理那些被RFC-2616定义为幂等的并且能够安全的重试的请求方法。方法有：GET, HEAD, PUT, DELETE, OPTIONS, and TRACE。
+
+
+## 终止请求
++ 在一些情况下，由于目标服务器的高负载或客户端有很多同时的请求发出，那么 HTTP 请求会在预期的时间内执行失败。 这时，有必要过早地中止请求，解除在 I/O 执行中的线程锁。 HttpClient 执行时，可以在任意阶段通过调用HttpUriRequest#abort()方法中止请求。 这个方法是线程安全的，而且可以从任意线程中调用。当一个 HTTP 请求被中止时，它的执行线程--就封锁在 I/O 操作中了--而且保证通过抛出InterruptedIOException异常来解锁。
+
+## 重定向处理
++ HttpClient自动处理所有类型的重定向。除了那些由 HTTP 规范明令禁止的，比如需要用
+户干预的。参考其它（状态码 303）POST 和 PUT 请求的重定向转换为符合 HTTP 规范要求的 GET请求。你可以使用一个重定向策略，来突破POST方法自动重定向的限制（POST自动重定向为HTTP规范强加）。
+
+```
+LaxRedirectStrategy redirectStrategy = new LaxRedirectStrategy();
+CloseableHttpClient httpclient = HttpClients.custom()
+        .setRedirectStrategy(redirectStrategy)
+        .build();
+```
