@@ -1,8 +1,8 @@
 ## 参考文档
 http://hc.apache.org/httpcomponents-client-4.5.x/
-http://www.360doc.com/content/15/1111/11/7826390_512298216.shtml
 https://blog.csdn.net/JavaMoo/article/details/76280782
 https://blog.csdn.net/u011179993/article/details/50518349
+https://blog.csdn.net/u011179993/article/details/50518754
 
 ## HttpClient
 + HttpClient is expected to transmit the request to the target server return a corresponding response object, or throw an exception if execution was unsuccessful.    
