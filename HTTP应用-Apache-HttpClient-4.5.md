@@ -365,3 +365,8 @@ CloseableHttpClient httpClient = HttpClients.custom()
         .build();
 ```
 + 如果对于给定路由的所有连接都被使用了，那么连接的请求将会阻塞，直到一个连接被释放回连接池。 它可以通过设置'http.conn-manager.timeout'为一个正数来保证连接管理器不会在连接请求执行时无限期的被阻塞。 如果连接请求不能在给定的时间内被响应，将会抛出ConnectionPoolTimeoutException 异常。
+
+
+## HTTP Cookie
+Cookie 是 HTTP 代理和目标服务器可以交流保持会话的状态信息的令牌或小的数据包。
+
