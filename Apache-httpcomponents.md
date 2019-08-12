@@ -1,0 +1,1 @@
+https://hc.apache.org/httpcomponents-core-ga/
