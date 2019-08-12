@@ -1,7 +1,7 @@
 ## 参考文档
 http://hc.apache.org/httpcomponents-client-4.5.x/
 https://blog.csdn.net/u011179993/column/info/httpclient
-
+Spring RestTemplate 
 ## HttpClient
 + HttpClient is expected to transmit the request to the target server return a corresponding response object, or throw an exception if execution was unsuccessful.    
 HttpClient是用于将Http请求发给服务端并获取反馈结果。  
