@@ -368,5 +368,8 @@ CloseableHttpClient httpClient = HttpClients.custom()
 
 
 ## HTTP Cookie
-Cookie 是 HTTP 代理和目标服务器可以交流保持会话的状态信息的令牌或小的数据包。
+Cookie 是 HTTP 代理和目标服务器可以交流保持会话的状态信息的令牌或小的数据包。  
+Cookie 是浏览器缓存(储存在用户本地终端上的数据)  
+目前普遍是通过cookie和session技术来实现记录访问者的一些基本信息
+
 
