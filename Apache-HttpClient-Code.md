@@ -1,20 +1,61 @@
 https://blog.csdn.net/qijiqiguai/article/details/76929203  
 
 
-
-
-
 ## 核心类
+
+### HttpClients HttpClientBuilder CloseableHttpClient
+
+
+
 
 ### HttpRequest和HttpResponse处理
 - HttpRequestInterceptor(#process):接口。每个实现类用于处理HttpRequest协议的一部分，如RequestClientConnControl、RequestAuthCache、RequestAddCookies等。
 - HttpResponseInterceptor(#process):接口。每个实现类用于处理HttpResponse协议的一部分，如RequestAcceptEncoding、RequestAuthCache等。
-- HttpProcessor:接口，继承了HttpRequestInterceptor和HttpResponseInterceptor。说明整个process过程就是要进行HttpRequest和HttpResponse处理。它有一个实现类：ImmutableHttpProcessor，这个实现类含有final的HttpRequestInterceptor数组和HttpResponseInterceptor数组，整个process过程就是将所有的HttpRequestInterceptor和HttpResponseInterceptor都process一遍。
 
-  - HTTP protocol processor is a collection of protocol interceptors that implements the 'Chain of Responsibility' pattern, where each individual protocol interceptor is expected to work on a particular aspect of the HTTP protocol the interceptor is responsible for.  
-  - Usually the order in which interceptors are executed should not matter as long as they do not depend on a particular state of the execution context. If protocol interceptors have interdependencies and therefore must be executed in a particular order, they should be added to the protocol processor in the same sequence as their expected execution order.  
-  - Protocol interceptors must be implemented as thread-safe. Similarly to servlets, protocol interceptors should not use instance variables unless access to those variables is synchronized.
-  - 各拦截器上都有注解：@Contract(threading = ThreadingBehavior.IMMUTABLE) 同时Process方法所有的参数都是final型的。确保拦截器不会对原始对象做替换。
+```
+/**
+     * Processes a request.
+     * On the client side, this step is performed before the request is
+     * sent to the server. On the server side, this step is performed
+     * on incoming messages before the message body is evaluated.
+     *
+     * @param request   the request to preprocess
+     * @param context   the context for the request
+     *
+     * @throws HttpException in case of an HTTP protocol violation
+     * @throws IOException in case of an I/O error
+     */
+    void process(HttpRequest request, HttpContext context)
+        throws HttpException, IOException;
+```
+- HttpProcessor:接口，继承了HttpRequestInterceptor和HttpResponseInterceptor。说明整个process过程就是要进行HttpRequest和HttpResponse处理。它有一个实现类：ImmutableHttpProcessor，这个实现类含有final的HttpRequestInterceptor数组和HttpResponseInterceptor数组，整个process过程就是将所有的HttpRequestInterceptor和HttpResponseInterceptor都process一遍。
+```
+/**
+ * HTTP protocol processor is a collection of protocol interceptors that
+ * implements the 'Chain of Responsibility' pattern, where each individual
+ * protocol interceptor is expected to work on a particular aspect of the HTTP
+ * protocol the interceptor is responsible for.
+ * <p>
+ * Usually the order in which interceptors are executed should not matter as
+ * long as they do not depend on a particular state of the execution context.
+ * If protocol interceptors have interdependencies and therefore must be
+ * executed in a particular order, they should be added to the protocol
+ * processor in the same sequence as their expected execution order.
+ * <p>
+ * Protocol interceptors must be implemented as thread-safe. Similarly to
+ * servlets, protocol interceptors should not use instance variables unless
+ * access to those variables is synchronized.
+ *
+ * @since 4.0
+ */
+public interface HttpProcessor
+    extends HttpRequestInterceptor, HttpResponseInterceptor {
+
+    // no additional methods
+}
+```
+
+- 各拦截器上都有注解：@Contract(threading = ThreadingBehavior.IMMUTABLE) 同时Process方法所有的参数都是final型的。确保拦截器不会对原始对象做替换。
 
 
 ### 调用过程的处理
@@ -22,10 +63,12 @@ https://blog.csdn.net/qijiqiguai/article/details/76929203
 
 ```
 CloseableHttpResponse execute(
-            HttpRoute route,
-            HttpRequestWrapper request,
-            HttpClientContext clientContext,
-            HttpExecutionAware execAware) throws IOException, HttpException;
+            HttpRoute route,                     //The route for a request.
+            HttpRequestWrapper request,          //HttpRequest
+            HttpClientContext clientContext,     //执行环境，本质上是一个Map，用于存储不同信息
+            HttpExecutionAware execAware)        //Interface to be implemented by any object that wishes to be notified of
+ * blocking I/O operations that could be cancelled.
+throws IOException, HttpException;
 ```
 - 主要实现类：MainClientExec/MinimalClientExec  包含的对象分为以下几类：
   - ConnectionKeepAliveStrategy(I)
@@ -40,6 +83,9 @@ CloseableHttpResponse execute(
 [httpclient源码分析之MainClientExec](https://www.cnblogs.com/shoren/p/httpclient-MainClientExec.html)
 
 - 实现类：MinimalClientExec  
+
+
+
 
 - 实现类：BackoffStrategyExec
 
