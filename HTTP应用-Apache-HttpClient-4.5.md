@@ -1,7 +1,8 @@
 ## 参考文档
 http://hc.apache.org/httpcomponents-client-4.5.x/  
 https://blog.csdn.net/u011179993/column/info/httpclient  
-[高并发场景下的httpClient优化使用](https://www.cnblogs.com/bethunebtj/p/8493379.html)
+[高并发场景下的httpClient优化使用](https://www.cnblogs.com/bethunebtj/p/8493379.html)  
+https://dongliboyqq.iteye.com/blog/2409122
 
 
 ## HttpClient
