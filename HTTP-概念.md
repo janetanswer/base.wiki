@@ -58,6 +58,24 @@ RFC把状态码分为五类，有41个状态码
 4XX：客户端错误，请求报文有误  
 5XX：服务器错误。  
 
+
+## HTTP 超时控制
+### Client端超时控制
+1、HTTP层：通过和服务器端协商的getKeepAliveDuration时间来失效，默认情况下返回-1，即永久有效。  
+2、连接池层：通过连接池的启动job程序IdleConnectionsEvictor来回收过期socket，过期时间配置maxIdleTime来决定。  
+3、linux操作系统层（vi /etc/sysctl.conf）：配置net.ipv4.tcp_keepalive_time = 1200  net.ipv4.tcp_keepalive_probes = 5  net.ipv4.tcp_keepalive_intvl = 15这三个值来控制回收时间。 
+
+### Server端超时控制
+1、应用容器层，比如tomcat中keepAliveTimeout="60000"来控制连接的失效时间（如果没有设置keepAliveTimeout，取connectionTimeout="10000"的时间为keepalive的失效时间）。  
+2、操作系统层：和上面一样。 
+
+### 建议客户端的过期时间要小于服务器端的过期时间
+如果服务器端的过期时间小于客户端的过期时间，在临界值状态下就可能会发生如下报错： 
+错误1：java.net.SocketException: Connection reset 
+错误2：java.net.SocketException: Broken pipe 
+错误3：org.apache.http.NoHttpResponseException: *** failed to respond 
+ 
+
 # 2.HTTP相关知识  
 - HTTP相关知识点  
 ![HTTP相关知识点](https://github.com/janetanswer/base/blob/master/WikiImage/HTTP%E7%9B%B8%E5%85%B3%E6%A6%82%E5%BF%B5.png)
