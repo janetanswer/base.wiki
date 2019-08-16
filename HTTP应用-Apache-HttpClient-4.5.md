@@ -1,8 +1,8 @@
 ## 参考文档
-http://hc.apache.org/httpcomponents-client-4.5.x/  
-https://blog.csdn.net/u011179993/column/info/httpclient  
+[Apache HttpClient 4.5 官方教程](http://hc.apache.org/httpcomponents-client-4.5.x/)  
+[HttpClient 4.5 中文教程](https://blog.csdn.net/u011179993/column/info/httpclient)  
 [高并发场景下的httpClient优化使用](https://www.cnblogs.com/bethunebtj/p/8493379.html)  
-https://dongliboyqq.iteye.com/blog/2409122
+[Client的keepalive以高效利用长连接](https://dongliboyqq.iteye.com/blog/2409122)
 
 
 ## HttpClient
