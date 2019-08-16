@@ -12,10 +12,106 @@ HyperText Transfer Protocol. 超文本传输协议. HTTP 是一个用在计算�
 ![HTTP连接]()  
 ![HTTP连接2]()  
 ![HTTP连接3]()  
-  
+
+### 长连接和短连接  
 - HTTP协议最早是无连接的，每次发送请求前要先于服务器建立连接、收到响应报文后立即关闭连接，这种称为“短连接”。    
 - 在HTTP/1.1里改成默认启动keepalive长连接机制，不需要用什么特殊的头字段指定（也可以在头里指定用长连接机制： “Connection: keep-alive”），只要向服务器发送了第一次请求，后续的请求都会重复利用第一次打开的TCP连接，也就是长连接，在这个连接上收发数据。但是一直不关闭连接也有问题，如果有大量的空闲长连接只连不发，就会很快耗尽服务器资源。
 - 利用HTTP长连接特性对服务器发起大量请求，导致服务器最终耗尽资源，停止服务，就是常说的DDos。
+
+### 长连接的超时控制
+- 一个典型阻塞IO模型的主要缺点是网络socket仅当IO操作阻塞时才可以响应IO事件，所以当一个socket连接被放到connManager时，它可以保持活动状态但不能监控socket的状态和响应任何IO事件。所以如果服务端将这个连接关闭，客户端是不能知道连接状态的变化的。
+- HTTP规范中没有详细说明一个长连接可能或者应该保持多长时间的连接。所以比较通用的做法是：
+  - Step1: Client-->Server,请求中会带上Connnection:keep-alive表示我是支持长连接的。
+  - Step2: Server-->Client,反馈中会告诉Client端是否关闭连接，如果保持连接应该保持多长时间
+  1. Server端通过返回的Response头部中keep-alive(非标准协议)来告诉客户端应该保持多长时间的连接。
+  2. 如果服务器端连接次数计数达到指定值时，则会在返回内容中添加Connection: close信息，表示该连接将被关闭。
+  3. 如果Server端Keep-Alive不存在，Client端会假定无限期地保持连接。
+- 如果服务端设置的超时时间小于客户端设置的超时时间，连接被server端close了，client端是不知道的。会发生如下报错：
+  - 错误1：java.net.SocketException: Connection reset 
+  - 错误2：java.net.SocketException: Broken pipe
+  - 错误3：org.apache.http.NoHttpResponseException: *** failed to respond 
+- 服务端超时控制：
+  - 应用容器层，比如tomcat中keepAliveTimeout="60000"来控制连接的失效时间（如果没有设置keepAliveTimeout，取connectionTimeout="10000"的时间为keepalive的失效时间）。  
+  - linux操作系统层（vi /etc/sysctl.conf）：配置net.ipv4.tcp_keepalive_time = 1200  net.ipv4.tcp_keepalive_probes = 5  net.ipv4.tcp_keepalive_intvl = 15这三个值来控制回收时间。 
+- 客户端超时控制：
+  - 通过和服务器端协商的getKeepAliveDuration时间来失效
+  - 可以为特定的服务器指定keepAlive时间
+  - 设置一个默认的keepAlive时间
+```
+private ConnectionKeepAliveStrategy myStrategy(ConnKeepAliveConfiguration connKeepAliveConfiguration) {
+		ConnectionKeepAliveStrategy myStrategy = new ConnectionKeepAliveStrategy() {
+
+		    public long getKeepAliveDuration(HttpResponse response, HttpContext context) {
+		        // Honor 'keep-alive' header
+		        HeaderElementIterator it = new BasicHeaderElementIterator(
+		                response.headerIterator(HTTP.CONN_KEEP_ALIVE));
+		        while (it.hasNext()) {
+		            HeaderElement he = it.nextElement();
+		            String param = he.getName();
+		            String value = he.getValue();
+		            if (value != null && param.equalsIgnoreCase("timeout")) {
+		                try {
+		                    return Long.parseLong(value) * 1000;
+		                } catch(NumberFormatException ignore) {
+		                }
+		            }
+		        }
+		        
+		        HttpHost target = (HttpHost) context.getAttribute(
+		                HttpClientContext.HTTP_TARGET_HOST);
+		        if (connKeepAliveConfiguration.getUrls().containsKey(target.getHostName())) {
+		           return connKeepAliveConfiguration.getUrls().get(target.getHostName());
+		        } else {
+		            return connKeepAliveConfiguration.getDefaultKeepAliveSeconds();
+		        }
+		    }
+
+		};
+		
+		return myStrategy;
+	}
+```
+-- 连接池层可以通过启动job程序IdleConnectionsEvictor来回收过期socket，过期时间配置maxIdleTime来决定。
+```
+public static class IdleConnectionMonitorThread extends Thread {
+  private final HttpClientConnectionManager connMgr;
+  private volatile boolean shutdown;
+  public IdleConnectionMonitorThread(HttpClientConnectionManager connMgr) {
+    super();
+    this.connMgr = connMgr;
+  }
+  @Override
+  public void run() {
+    try {
+      while (!shutdown) {
+        synchronized (this) {
+        wait(5000);
+        // Close expired connections
+        connMgr.closeExpiredConnections();
+        // Optionally, close connections
+        // that have been idle longer than 30 sec
+        connMgr.closeIdleConnections(30, TimeUnit.SECONDS);
+      }
+     }
+    } catch (InterruptedException ex) {
+     // terminate
+    }
+  }
+  public void shutdown() {
+    shutdown = true;
+    synchronized (this) {
+      notifyAll();
+    }
+  }
+}
+
+```
+
+
+
+
+
+
 
 ## 队头阻塞
 - Head-of-line blocking。队头阻塞”与短连接和长连接无关，而是由 HTTP 基本的“请求 - 应答”模型所导致的。因为 HTTP 规定报文必须是“一发一收”，这就形成了一个先进先出的“串行”队列。队列里的请求没有轻重缓急的优先级，只有入队的先后顺序，排在最前面的请求被最优先处理。如果队首的请求因为处理的太慢耽误了时间，那么队列里后面的所有请求也不得不跟着一起等待，结果就是其他的请求承担了不应有的时间成本。HTTP 协议建议客户端使用并发，避免这个问题，现在普遍的并发上限提高到了6~8，再不行就进行“域名分片”。
@@ -58,22 +154,6 @@ RFC把状态码分为五类，有41个状态码
 4XX：客户端错误，请求报文有误  
 5XX：服务器错误。  
 
-
-## HTTP 超时控制
-### Client端超时控制
-1、HTTP层：通过和服务器端协商的getKeepAliveDuration时间来失效，默认情况下返回-1，即永久有效。  
-2、连接池层：通过连接池的启动job程序IdleConnectionsEvictor来回收过期socket，过期时间配置maxIdleTime来决定。  
-3、linux操作系统层（vi /etc/sysctl.conf）：配置net.ipv4.tcp_keepalive_time = 1200  net.ipv4.tcp_keepalive_probes = 5  net.ipv4.tcp_keepalive_intvl = 15这三个值来控制回收时间。 
-
-### Server端超时控制
-1、应用容器层，比如tomcat中keepAliveTimeout="60000"来控制连接的失效时间（如果没有设置keepAliveTimeout，取connectionTimeout="10000"的时间为keepalive的失效时间）。  
-2、操作系统层：和上面一样。 
-
-### 建议客户端的过期时间要小于服务器端的过期时间
-如果服务器端的过期时间小于客户端的过期时间，在临界值状态下就可能会发生如下报错： 
-错误1：java.net.SocketException: Connection reset 
-错误2：java.net.SocketException: Broken pipe 
-错误3：org.apache.http.NoHttpResponseException: *** failed to respond 
  
 
 # 2.HTTP相关知识  
