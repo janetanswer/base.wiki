@@ -1,12 +1,67 @@
 https://blog.csdn.net/qijiqiguai/article/details/76929203  
 
 
-## 核心类
+# 核心类
 
-### HttpClients HttpClientBuilder CloseableHttpClient
+## CloseableHttpClient
 
 
 
+
+## HttpClients && HttpClientBuilder
+HttpClientBuilder
+    private HttpRequestExecutor requestExec;
+    private HostnameVerifier hostnameVerifier;
+    private LayeredConnectionSocketFactory sslSocketFactory;
+    private SSLContext sslContext;
+    private HttpClientConnectionManager connManager;
+    private boolean connManagerShared;
+    private SchemePortResolver schemePortResolver;
+    private ConnectionReuseStrategy reuseStrategy;
+    private ConnectionKeepAliveStrategy keepAliveStrategy;
+    private AuthenticationStrategy targetAuthStrategy;
+    private AuthenticationStrategy proxyAuthStrategy;
+    private UserTokenHandler userTokenHandler;
+    private HttpProcessor httpprocessor;
+    private DnsResolver dnsResolver;
+
+    private LinkedList<HttpRequestInterceptor> requestFirst;
+    private LinkedList<HttpRequestInterceptor> requestLast;
+    private LinkedList<HttpResponseInterceptor> responseFirst;
+    private LinkedList<HttpResponseInterceptor> responseLast;
+
+    private HttpRequestRetryHandler retryHandler;
+    private HttpRoutePlanner routePlanner;
+    private RedirectStrategy redirectStrategy;
+    private ConnectionBackoffStrategy connectionBackoffStrategy;
+    private BackoffManager backoffManager;
+    private ServiceUnavailableRetryStrategy serviceUnavailStrategy;
+    private Lookup<AuthSchemeProvider> authSchemeRegistry;
+    private Lookup<CookieSpecProvider> cookieSpecRegistry;
+    private Map<String, InputStreamFactory> contentDecoderMap;
+    private CookieStore cookieStore;
+    private CredentialsProvider credentialsProvider;
+    private String userAgent;
+    private Collection<? extends Header> defaultHeaders;
+    private SocketConfig defaultSocketConfig;
+    private ConnectionConfig defaultConnectionConfig;
+    private RequestConfig defaultRequestConfig;
+
+
+    private boolean systemProperties;
+    private boolean redirectHandlingDisabled;
+    private boolean automaticRetriesDisabled;
+    private boolean contentCompressionDisabled;
+    private boolean cookieManagementDisabled;
+    private boolean authCachingDisabled;
+    private boolean connectionStateDisabled;
+
+    private long connTimeToLive = -1;
+    private TimeUnit connTimeToLiveTimeUnit = TimeUnit.MILLISECONDS;
+
+    private List<Closeable> closeables;
+
+    private PublicSuffixMatcher publicSuffixMatcher;
 
 ### HttpRequest和HttpResponse处理
 - HttpRequestInterceptor(#process):接口。每个实现类用于处理HttpRequest协议的一部分，如RequestClientConnControl、RequestAuthCache、RequestAddCookies等。
