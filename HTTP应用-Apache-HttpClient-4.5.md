@@ -374,4 +374,33 @@ Cookie 是 HTTP 代理和目标服务器可以交流保持会话的状态信息�
 Cookie 是浏览器缓存(储存在用户本地终端上的数据)  
 目前普遍是通过cookie和session技术来实现记录访问者的一些基本信息
 
+# 4.HTTP 认证
+
++ HttpClient provides full support for authentication schemes defined by the HTTP standard specification as well as a number of widely used non-standard authentication schemes such as NTLM and SPNEGO.  
+HttpClient提供对由HTTP标准规范定义的认证模式的完全支持。还支持一些非标准的但是被广泛使用的认证模式，如：NTLM、SPNEGO
+
+## 4.1. User credentials (用户凭证)
++ Any process of user authentication requires a set of credentials that can be used to establish user identity. In the simplest form user credentials can be just a user name / password pair. UsernamePasswordCredentials represents a set of credentials consisting of a security principal and a password in clear text. This implementation is sufficient for standard authentication schemes defined by the HTTP standard specification.   
+任何用户身份验证的过程都需要一组可以用于建立用户身份的凭据。用户凭证的最简单的形式可以仅仅是用户名/密码对。UsernamePasswordCredentials代表了一组包含安全规则和明文密码的凭据。这个实现对由HTTP标准规范中定义的标准认证模式是足够的。 
+```
+UsernamePasswordCredentials creds = new UsernamePasswordCredentials("user", "pwd");
+```
++ NTCredentials is a Microsoft Windows specific implementation that includes in addition to the user name / password pair a set of additional Windows specific attributes such as the name of the user domain. In a Microsoft Windows network the same user can belong to multiple domains each with a different set of authorizations.  
+NTCredentials是微软Windows指定的实现，它包含了除了用户名/密码对外，一组额外的Windows指定的属性，比如用户域名的名字，比如在微软的Windows网络中，相同的用户使用不同设置的认证可以属于不同的域。
+```
+NTCredentials creds = new NTCredentials("user", "pwd", "workstation", "domain");
+```
+## 4.2. Authentication schemes (认证模式)
++ The AuthScheme interface represents an abstract challenge-response oriented authentication scheme. An authentication scheme is expected to support the following functions:AuthScheme接口代表了抽象的，面向挑战-响应的认证模式。一个认证模式期望支持如下的功能
+  + Parse and process the challenge sent by the target server in response to request for a protected resource.解析和处理由目标服务器在对受保护资源请求的响应中发回的挑战
+  + Provide properties of the processed challenge: the authentication scheme type and its parameters, such the realm this authentication scheme is applicable to, if available.提供处理挑战的属性：认证模式类型和它的参数，如果可用，比如这个认证模型可应用的领域。
+  + Generate the authorization string for the given set of credentials and the HTTP request in response to the actual authorization challenge.对给定的凭证组和HTTP请求对响应真实认证挑战生成认证字符串。
+
+
+## 4.3. Credentials provider (认证凭据provider)
++ Credentials providers are intended to maintain a set of user credentials and to be able to produce user credentials for a particular authentication scope. Authentication scope consists of a host name, a port number, a realm name and an authentication scheme name. When registering credentials with the credentials provider one can provide a wild card (any host, any port, any realm, any scheme) instead of a concrete attribute value. The credentials provider is then expected to be able to find the closest match for a particular scope if the direct match cannot be found.  
+凭据提供器意来维护一组用户凭据，还有能够对特定认证范围生产用户凭据。认证范围包括主机名，端口号，领域名称和认证模式名称。当使用凭据提供器来注册凭据时，我们可以提供一个通配符（任意主机，任意端口，任意领域，任意模式）来替代确定的属性值。如果直接匹配没有发现，凭据提供器期望被用来发现最匹配的特定范围。  
+
+HttpClient can work with any physical representation of a credentials provider that implements the CredentialsProvider interface. The default CredentialsProvider implementation called BasicCredentialsProvider is a simple implementation backed by a java.util.HashMap.  
+HttpClient可以和任意实现了CredentialsProvider接口的凭据提供器的物理代表一同工作。默认的CredentialsProvider实现被称为BasicCredentialsProvider，它是简单的凭借java.util.HashMap的实现。
 
