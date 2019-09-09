@@ -3,7 +3,7 @@
 [HttpClient 4.5 中文教程](https://blog.csdn.net/u011179993/column/info/httpclient)  
 [高并发场景下的httpClient优化使用](https://www.cnblogs.com/bethunebtj/p/8493379.html)  
 [Client的keepalive以高效利用长连接](https://dongliboyqq.iteye.com/blog/2409122)
-[HttpClient用户指南 Authentication Guide](https://blog.csdn.net/Liuzhiqian_blog/article/details/78329609)
+[HTTP authenticationHTTP身份验证](https://www.cnblogs.com/loveyakamoz/archive/2011/07/21/2113247.html)
 
 
 ## HttpClient
@@ -404,3 +404,17 @@ NTCredentials creds = new NTCredentials("user", "pwd", "workstation", "domain");
 HttpClient can work with any physical representation of a credentials provider that implements the CredentialsProvider interface. The default CredentialsProvider implementation called BasicCredentialsProvider is a simple implementation backed by a java.util.HashMap.  
 HttpClient可以和任意实现了CredentialsProvider接口的凭据提供器的物理代表一同工作。默认的CredentialsProvider实现被称为BasicCredentialsProvider，它是简单的凭借java.util.HashMap的实现。
 
+## 4.4. HTTP authentication and execution context (HTTP认证和执行上下文)
+HttpClient依赖于AuthState类来跟踪关于认证过程状态的详细信息。在HTTP请求执行过程中，HttpClient创建2个AuthState的实例：一个对于目标主机认证，另外一个对于代理认证。如果目标服务器或代理需要用户认证，那么各自的AuthState实例将会被在认证处理过程中使用的AuthScope(包含服务器信息)，AuthScheme(包含认证模式，是Basic或者Digest)和Crednetials(用户名密码)来填充。AuthState可以被检查来找出请求的认证是什么类型的，是否匹配AuthScheme的实现，是否凭据提供器对给定的认证范围去找用户凭据。
+
+## 4.5. Caching of authentication data
+As of version 4.1 HttpClient automatically caches information about hosts it has successfully authenticated with. Please note that one must use the same execution context to execute logically related requests in order for cached authentication data to propagate from one request to another. Authentication data will be lost as soon as the execution context goes out of scope.  
+HttpClient自动缓存成功认证的服务器信息。请注意必须使用相同的执行上下文来顺序执行逻辑上相关的请求，才能将缓存的认证信息从一个请求传给下一个请求。一单执行上下文超出范围，认证信息将会丢失。
+
+
+
+## 4.6. Preemptive authentication
+HttpClient does not support preemptive authentication out of the box, because if misused or used incorrectly the preemptive authentication can lead to significant security issues, such as sending user credentials in clear text to an unauthorized third party. Therefore, users are expected to evaluate potential benefits of preemptive authentication versus security risks in the context of their specific application environment.  
+HttpClient不支持开箱的抢占认证，因为滥用或重用不正确的抢占认证可能会导致严重的安全问题，比如将用户凭据以明文形式发送给未认证的第三方。因此，用户期望评估抢占认证和在它们只能应用程序环境内容安全风险潜在的好处，而且要求使用如协议拦截器的标准HttpClient扩展机制添加对抢占认证的支持。  
+
+Nonetheless one can configure HttpClient to authenticate preemptively by prepopulating the authentication data cache.
