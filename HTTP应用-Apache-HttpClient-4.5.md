@@ -3,6 +3,7 @@
 [HttpClient 4.5 中文教程](https://blog.csdn.net/u011179993/column/info/httpclient)  
 [高并发场景下的httpClient优化使用](https://www.cnblogs.com/bethunebtj/p/8493379.html)  
 [Client的keepalive以高效利用长连接](https://dongliboyqq.iteye.com/blog/2409122)
+[HttpClient用户指南 Authentication Guide](https://blog.csdn.net/Liuzhiqian_blog/article/details/78329609)
 
 
 ## HttpClient
