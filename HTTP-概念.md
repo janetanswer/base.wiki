@@ -37,80 +37,112 @@ HyperText Transfer Protocol. 超文本传输协议. HTTP 是一个用在计算�
   - 通过和服务器端协商的getKeepAliveDuration时间来失效
   - 可以为特定的服务器指定keepAlive时间
   - 设置一个默认的keepAlive时间
-```
-private ConnectionKeepAliveStrategy myStrategy(ConnKeepAliveConfiguration connKeepAliveConfiguration) {
-		ConnectionKeepAliveStrategy myStrategy = new ConnectionKeepAliveStrategy() {
 
-		    public long getKeepAliveDuration(HttpResponse response, HttpContext context) {
-		        // Honor 'keep-alive' header
-		        HeaderElementIterator it = new BasicHeaderElementIterator(
-		                response.headerIterator(HTTP.CONN_KEEP_ALIVE));
-		        while (it.hasNext()) {
-		            HeaderElement he = it.nextElement();
-		            String param = he.getName();
-		            String value = he.getValue();
-		            if (value != null && param.equalsIgnoreCase("timeout")) {
-		                try {
-		                    return Long.parseLong(value) * 1000;
-		                } catch(NumberFormatException ignore) {
-		                }
-		            }
-		        }
-		        
-		        HttpHost target = (HttpHost) context.getAttribute(
-		                HttpClientContext.HTTP_TARGET_HOST);
-		        if (connKeepAliveConfiguration.getUrls().containsKey(target.getHostName())) {
-		           return connKeepAliveConfiguration.getUrls().get(target.getHostName());
-		        } else {
-		            return connKeepAliveConfiguration.getDefaultKeepAliveSeconds();
-		        }
-		    }
-
-		};
-		
-		return myStrategy;
-	}
-```
 -- 连接池层可以通过启动job程序IdleConnectionsEvictor来回收过期socket，过期时间配置maxIdleTime来决定。
+
+
+## HTTP认证方式
+
+HTTP认证是基于质询/回应(challenge/response)的认证模式。一般来说，不建议一开始就将用户名和密码带着去访问服务器，因为可能会导致严重的安全问题，比如将用户凭据以明文形式发送给未认证的第三方。  
+
+
+### Realm
+Realm域提供了一种用户密码与web应用的映射关系。  
+一个Web服务器中可以部署多个应用，服务于很多用户，但每个用户的权限可能是不一样的，所以出现了role这个概念。具有某个role，就可以访问该角色对应的应用，从而达到一种域的效果。
++ 每个用户可以设置不同的角色(在tomcat-users.xml中配置)
++ 每个应用中会设定可以访问的角色(在web.xml中配置)
++ 当tomcat启动后，就会通过Realm进行验证（在server.xml中配置），通过验证才可以访问该应用，从而达到角色安全管理的作用。
+
+
+### BASIC认证
+当一个客户端向HTTP服务器进行数据请求时，如果客户端未被认证，则HTTP服务器将通过基本认证过程对客户端的用户名及密码进行验证，以决定用户是否合法。客户端在接收到HTTP服务器的身份认证要求后，会提示用户输入用户名及密码，然后将用户名及密码以BASE64加密，加密后的密文将附加于请求信息中， 如当用户名为anjuta，密码为：123456时，客户端将用户名和密码用“：”合并，并将合并后的字符串用BASE64加密为密文，并于每次请求数据时，将密文附加于请求头（Request Header）中。HTTP服务器在每次收到请求包后，根据协议取得客户端附加的用户信息（BASE64加密的用户名和密码），解开请求包，对用户名及密码进行验证，如果用户名及密码正确，则根据客户端请求，返回客户端所需要的数据;否则，返回错误代码或重新要求客户端提供用户名及密码。  
+  
+BASIC基本认证步骤：  
++ 客户端访问一个受http基本认证保护的资源。
++ 服务器返回401状态，要求客户端提供用户名和密码进行认证。（验证失败的时候，响应头会加上WWW-Authenticate: Basic realm="请求域"。）
+401 Unauthorized
+WWW-Authenticate： Basic realm="WallyWorld"
++ 客户端将输入的用户名密码用Base64进行编码后，采用非加密的明文方式传送给服务器。
+Authorization: Basic xxxxxxxxxx.
++ 服务器将Authorization头中的用户名密码解码并取出，进行验证，如果认证成功，则返回相应的资源。如果认证失败，则仍返回401状态，要求重新进行认证。  
+
+Tips:  
++ Http是无状态的，同一个客户端对同一个realm内资源的每一个访问会被要求进行认证。
++ 客户端通常会缓存用户名和密码，并和authentication realm一起保存，所以，一般不需要你重新输入用户名和密码。
++ 以非加密的明文方式传输，虽然转换成了不易被人直接识别的字符串，但是无法防止用户名密码被恶意盗用。虽然用肉眼看不出来，但用程序很容易解密。
+
+优点：  
++ 基本上所有流行的网页浏览器都支持Basic Authentication。  
+
+缺点：
++ 虽然基本认证非常容易实现，但该方案建立在以下的假设的基础上，即：客户端和服务器主机之间的连接是安全可信的。特别是，如果没有使用SSL/TLS这样的传输层安全的协议，那么以明文传输的密钥和口令很容易被拦截。该方案也同样没有对服务器返回的信息提供保护。
++ 现存的浏览器保存认证信息直到标签页或浏览器被关闭，或者用户清除历史记录。HTTP没有为服务器提供一种方法指示客户端丢弃这些被缓存的密钥。这意味着服务器端在用户不关闭浏览器的情况下，并没有一种有效的方法来让用户登出。  
+
+### Digest Authhentication(摘要认证)
+Digest Authhentication可以看做是基本认证的增强版本，是HTTP1.1提出的基本认证的替代方法，不包含密码的明文传递。  
+典型的认证过程包括如下步骤：  
++ 客户端请求一个需要认证的页面，但是不提供用户名和密码。通常这是由于用户简单的输入了一个地址或者在页面中点击了某个超链接。
++ 服务器返回401 "Unauthorized" 响应代码，并提供认证域(realm)，以及一个随机生成的、只使用一次的数值，称为密码随机数 nonce。
++ 此时，浏览器会向用户提示认证域(realm)（通常是所访问的计算机或系统的描述），并且提示用户名和密码。用户此时可以选择取消。
++ 一旦提供了用户名和密码，客户端会重新发送同样的请求，但是添加了一个认证头包括了响应代码。  
+
+客户端请求 (无认证)：
 ```
-public static class IdleConnectionMonitorThread extends Thread {
-  private final HttpClientConnectionManager connMgr;
-  private volatile boolean shutdown;
-  public IdleConnectionMonitorThread(HttpClientConnectionManager connMgr) {
-    super();
-    this.connMgr = connMgr;
-  }
-  @Override
-  public void run() {
-    try {
-      while (!shutdown) {
-        synchronized (this) {
-        wait(5000);
-        // Close expired connections
-        connMgr.closeExpiredConnections();
-        // Optionally, close connections
-        // that have been idle longer than 30 sec
-        connMgr.closeIdleConnections(30, TimeUnit.SECONDS);
-      }
-     }
-    } catch (InterruptedException ex) {
-     // terminate
-    }
-  }
-  public void shutdown() {
-    shutdown = true;
-    synchronized (this) {
-      notifyAll();
-    }
-  }
-}
-
+    GET /dir/index.html HTTP/1.0
+    Host: localhost
+    (跟随一个新行，形式为一个回车再跟一个换行）
+```
+服务器响应：
+```
+    HTTP/1.0 401 Unauthorized
+    Server: HTTPd/0.9
+    Date: Sun, 10 Apr 2005 20:26:47 GMT
+    WWW-Authenticate: Digest realm="testrealm@host.com",   //认证域
+    qop="auth,auth-int",   //保护质量
+    nonce="dcd98b7102dd2f0e8b11d0f600bfb0c093",  //服务器密码随机数
+    opaque="5ccc069c403ebaf9f0171e9517f40e41"
+    Content-Type: text/html
+    Content-Length: 311
+    
+    <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+     "http://www.w3.org/TR/1999/REC-html401-19991224/loose.dtd">
+    <HTML>
+      <HEAD>
+    <TITLE>Error</TITLE>
+    <META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=ISO-8859-1">
+      </HEAD>
+      <BODY><H1>401 Unauthorized.</H1></BODY>
+    </HTML>
+```
+客户端请求 (用户名 "Mufasa", 密码 "Circle Of Life")：  
+response 值由三步计算而成。当多个数值合并的时候，使用冒号作为分割符：  
+1、对用户名、认证域(realm)以及密码的合并值计算 MD5 哈希值，结果称为 HA1。
+2、对HTTP方法以及URI的摘要的合并值计算 MD5 哈希值，例如，"GET" 和 "/dir/index.html"，结果称为 HA2。
+3、对HA1、服务器密码随机数(nonce)、请求计数(nc)、客户端密码随机数(cnonce)、保护质量(qop)以及 HA2 的合并值计算 MD5 哈希值。结果即为客户端提供的response 值。
+```
+    GET /dir/index.html HTTP/1.0
+    Host: localhost
+    Authorization: Digest username="Mufasa",
+     realm="testrealm@host.com",
+     nonce="dcd98b7102dd2f0e8b11d0f600bfb0c093",
+     uri="/dir/index.html",
+     qop=auth,
+     nc=00000001,//请求计数
+     cnonce="0a4f113b",   //客户端密码随机数
+     response="6629fae49393a05397450978507c4ef1",
+     opaque="5ccc069c403ebaf9f0171e9517f40e41"
+    (跟随一个新行，形式如前所述)。
 ```
 
-
-
-
-
+服务器响应：
+```
+    HTTP/1.0 200 OK
+    Server: HTTPd/0.9
+    Date: Sun, 10 Apr 2005 20:27:03 GMT
+    Content-Type: text/html
+    Content-Length: 7984
+    (随后是一个空行，然后是所请求受限制的HTML页面)
+```  
 
 
 ## 队头阻塞
