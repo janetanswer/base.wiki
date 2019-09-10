@@ -116,9 +116,9 @@ Digest Authhentication可以看做是基本认证的增强版本，是HTTP1.1提
 ```
 客户端请求 (用户名 "Mufasa", 密码 "Circle Of Life")：  
 response 值由三步计算而成。当多个数值合并的时候，使用冒号作为分割符：  
-1、对用户名、认证域(realm)以及密码的合并值计算 MD5 哈希值，结果称为 HA1。
-2、对HTTP方法以及URI的摘要的合并值计算 MD5 哈希值，例如，"GET" 和 "/dir/index.html"，结果称为 HA2。
-3、对HA1、服务器密码随机数(nonce)、请求计数(nc)、客户端密码随机数(cnonce)、保护质量(qop)以及 HA2 的合并值计算 MD5 哈希值。结果即为客户端提供的response 值。
+1、对用户名、认证域(realm)以及密码的合并值计算 MD5 哈希值，结果称为 HA1。  
+2、对HTTP方法以及URI的摘要的合并值计算 MD5 哈希值，例如，"GET" 和 "/dir/index.html"，结果称为 HA2。  
+3、对HA1、服务器密码随机数(nonce)、请求计数(nc)、客户端密码随机数(cnonce)、保护质量(qop)以及 HA2 的合并值计算 MD5 哈希值。结果即为客户端提供的response 值。  
 ```
     GET /dir/index.html HTTP/1.0
     Host: localhost
