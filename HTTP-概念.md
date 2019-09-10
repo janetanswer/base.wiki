@@ -287,3 +287,14 @@ TLS，即“Transport Layer Security”
 Web Service 是一种由 W3C 定义的应用服务开发规范，使用 client-server 主从架构，通常使用 WSDL 定义服务接口，使用 HTTP 协议传输 XML 或 SOAP 消息，也就是说，它是一个基于 Web（HTTP）的服务架构技术，既可以运行在内网，也可以在适当保护后运行在外网。  
 
 
+# 4.HTTP组件库选型
+在 Java 生态中，虽然有数不清的 HTTP client lib 组件库，但是大体可以分为这三类：
++ JDK 自带的 HttpURLConnection 标准库；  
+使用 HttpURLConnection 发起 HTTP 请求最大的优点是不需要引入额外的依赖，但是使用起来非常繁琐，也缺乏连接池管理、域名机械控制等特性支持。在 Java 9 中，官方在标准库中引入了一个 high level、支持 HTTP/2 的 HttpClient. 
++ Apache HttpComponents HttpClient, 以及基于该库的 wrapper, 如 Unirest.  
+Apache HttpComponents HttpClient 是最佳的 HTTP Client library 选择。但这个库当前还不支持 HTTP/2，支持 HTTP/2 的版本还处于 beta 阶段（2018.09.23），因此并不适合用于 Android APP 中使用。
++ 非基于 Apache HttpComponents HttpClient， 大量重写应用层代码的 HTTP client 组件库，典型代表是 OkHttp.  
+由于当前 Apache HttpComponents HttpClient 版本并不支持 HTTP/2, 而 HTTP/2 对于移动客户端而言，无论是从握手延迟、响应延迟，还是资源开销看都有相当吸引力。因此这就给了高层次封装且支持 HTTP/2 的 http client lib 足够的生存空间。其中最典型的要数OkHttp.
+
+
+
