@@ -2,10 +2,47 @@
 ## HTTP定义   
 HyperText Transfer Protocol. 超文本传输协议. HTTP 是一个用在计算机世界里的协议，它确立了一种计算机之间交流通信的规范，以及相关的各种控制和错误处理方式。
 
-```diff
-- 在浏览器里点击页面链接后发生了哪些事情？
-+ DNS解析、失败进入错误页面、成功先从CDN获取缓存，没有缓存或者失效，回源到服务器，路由到Nginx接入层，有缓存直接返回，没缓存由web服务器交给应用服务器处理，结果原路返回，CDN加入缓存。
-```
+## HTTP版本
+
+## HTTP报文格式
+
+- HTTP请求头部信息：  
+    
+![HTTP请求头部信息](https://github.com/janetanswer/base/blob/master/WikiImage/HTTP%E8%AF%B7%E6%B1%82%E5%A4%B4%E9%83%A8.png)
+
+样例：  
+GET /09-1 HTTP/1.1  
+Host: www.chrono.com  
+Content-Length: 17
+
+
+Tips：  
+Host字段是HTTP/1.1规范里要求必须出现的字段。 
+Content-Length：标识报文的长度。   
+在Nginx里，默认的请求头大小不能超过8K。  
+常用的请求有GET、HEAD(只返回响应的头部信息)、POST(提交数据,类似insert)、PUT(修改已提交的数据，类似update)
+
+ 
+
+
+- HTTP反馈头部信息：  
+![HTTP反馈头部信息](https://github.com/janetanswer/base/blob/master/WikiImage/HTTP%E5%8F%8D%E9%A6%88%E5%A4%B4%E9%83%A8.png)
+
+样例:  
+HTTP/1.1 400 Bad Request  
+Server: openresty/1.15.8.1  
+Connection: close
+
+Tips:  
+RFC把状态码分为五类，有41个状态码  
+1XX：表示还需要后续的操作  
+2XX：成功。“200 OK” 成功；“204 NoContent” 成功，只有头部数据；“206 Partial Content” 断点续传。  
+3XX：资源发生变动，需要客户端重新发送请求  
+4XX：客户端错误，请求报文有误  
+5XX：服务器错误。  
+
+
+
 
 ## HTTP连接
 - 我们把HTTP和TCP放在一起说。一次完整的HTTP通信包括建立TCP3次握手建立连接、HTTP一来一回4次通信、4次挥手断开连接。
@@ -17,6 +54,12 @@ HyperText Transfer Protocol. 超文本传输协议. HTTP 是一个用在计算�
 - HTTP协议最早是无连接的，每次发送请求前要先于服务器建立连接、收到响应报文后立即关闭连接，这种称为“短连接”。    
 - 在HTTP/1.1里改成默认启动keepalive长连接机制，不需要用什么特殊的头字段指定（也可以在头里指定用长连接机制： “Connection: keep-alive”），只要向服务器发送了第一次请求，后续的请求都会重复利用第一次打开的TCP连接，也就是长连接，在这个连接上收发数据。但是一直不关闭连接也有问题，如果有大量的空闲长连接只连不发，就会很快耗尽服务器资源。
 - 利用HTTP长连接特性对服务器发起大量请求，导致服务器最终耗尽资源，停止服务，就是常说的DDos。
+
+
+```diff
+- 在浏览器里点击页面链接后发生了哪些事情？
++ DNS解析、失败进入错误页面、成功先从CDN获取缓存，没有缓存或者失效，回源到服务器，路由到Nginx接入层，有缓存直接返回，没缓存由web服务器交给应用服务器处理，结果原路返回，CDN加入缓存。
+```
 
 ### 长连接的超时控制
 - 一个典型阻塞IO模型的主要缺点是网络socket仅当IO操作阻塞时才可以响应IO事件，所以当一个socket连接被放到connManager时，它可以保持活动状态但不能监控socket的状态和响应任何IO事件。所以如果服务端将这个连接关闭，客户端是不能知道连接状态的变化的。
@@ -149,42 +192,6 @@ response 值由三步计算而成。当多个数值合并的时候，使用冒�
 - Head-of-line blocking。队头阻塞”与短连接和长连接无关，而是由 HTTP 基本的“请求 - 应答”模型所导致的。因为 HTTP 规定报文必须是“一发一收”，这就形成了一个先进先出的“串行”队列。队列里的请求没有轻重缓急的优先级，只有入队的先后顺序，排在最前面的请求被最优先处理。如果队首的请求因为处理的太慢耽误了时间，那么队列里后面的所有请求也不得不跟着一起等待，结果就是其他的请求承担了不应有的时间成本。HTTP 协议建议客户端使用并发，避免这个问题，现在普遍的并发上限提高到了6~8，再不行就进行“域名分片”。
 
 
-## HTTP报文格式
-
-- HTTP请求头部信息：  
-    
-![HTTP请求头部信息](https://github.com/janetanswer/base/blob/master/WikiImage/HTTP%E8%AF%B7%E6%B1%82%E5%A4%B4%E9%83%A8.png)
-
-样例：  
-GET /09-1 HTTP/1.1  
-Host: www.chrono.com  
-Content-Length: 17
-
-
-Tips：  
-Host字段是HTTP/1.1规范里要求必须出现的字段。 
-Content-Length：标识报文的长度。   
-在Nginx里，默认的请求头大小不能超过8K。  
-常用的请求有GET、HEAD(只返回响应的头部信息)、POST(提交数据,类似insert)、PUT(修改已提交的数据，类似update)
-
- 
-
-
-- HTTP反馈头部信息：  
-![HTTP反馈头部信息](https://github.com/janetanswer/base/blob/master/WikiImage/HTTP%E5%8F%8D%E9%A6%88%E5%A4%B4%E9%83%A8.png)
-
-样例:  
-HTTP/1.1 400 Bad Request  
-Server: openresty/1.15.8.1  
-Connection: close
-
-Tips:  
-RFC把状态码分为五类，有41个状态码  
-1XX：表示还需要后续的操作  
-2XX：成功。“200 OK” 成功；“204 NoContent” 成功，只有头部数据；“206 Partial Content” 断点续传。  
-3XX：资源发生变动，需要客户端重新发送请求  
-4XX：客户端错误，请求报文有误  
-5XX：服务器错误。  
 
  
 
