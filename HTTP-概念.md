@@ -56,12 +56,11 @@ Apache HttpComponents HttpClient 是最佳的 HTTP Client library 选择。但�
 由于当前 Apache HttpComponents HttpClient 版本并不支持 HTTP/2, 而 HTTP/2 对于移动客户端而言，无论是从握手延迟、响应延迟，还是资源开销看都有相当吸引力。因此这就给了高层次封装且支持 HTTP/2 的 http client lib 足够的生存空间。其中最典型的要数OkHttp.
 
 
+## 1.4. HTTP报文格式
+
+### HTTP请求
 
 
-
-
-
-## HTTP报文格式
 
 - HTTP请求头部信息：  
     
