@@ -46,14 +46,43 @@ Google在chrome上推出了SPDY协议，促使产生了HTTP/2。现在用的还�
 也是基于google的QUIC协议，还未正式发布。  
 
 
-## 1.3.HTTP组件库选型
-在 Java 生态中，虽然有数不清的 HTTP client lib 组件库，但是大体可以分为这三类：
-+ JDK 自带的 HttpURLConnection 标准库；  
-使用 HttpURLConnection 发起 HTTP 请求最大的优点是不需要引入额外的依赖，但是使用起来非常繁琐，也缺乏连接池管理、域名机械控制等特性支持。在 Java 9 中，官方在标准库中引入了一个 high level、支持 HTTP/2 的 HttpClient. 
-+ Apache HttpComponents HttpClient, 以及基于该库的 wrapper, 如 Unirest.  
-Apache HttpComponents HttpClient 是最佳的 HTTP Client library 选择。但这个库当前还不支持 HTTP/2，支持 HTTP/2 的版本还处于 beta 阶段（2018.09.23），因此并不适合用于 Android APP 中使用。
-+ 非基于 Apache HttpComponents HttpClient， 大量重写应用层代码的 HTTP client 组件库，典型代表是 OkHttp.  
-由于当前 Apache HttpComponents HttpClient 版本并不支持 HTTP/2, 而 HTTP/2 对于移动客户端而言，无论是从握手延迟、响应延迟，还是资源开销看都有相当吸引力。因此这就给了高层次封装且支持 HTTP/2 的 http client lib 足够的生存空间。其中最典型的要数OkHttp.
+## 1.3.HTTP标准请求方法
+目前 HTTP/1.1 规定了八种方法，单词都必须是大写的。
++ GET：获取资源，可以理解为读取或者下载数据。可以搭配头部字段实现对资源更精细的操作。  
+  + 在URI后使用#可以获取页面后直接定位到某个标签所在的位置；  
+  + 使用If-Modified-Since字段，仅当资源被修改时才会执行获取动作；  
+  + 使用Range，只获取资源的一部分数据；  
++ HEAD：获取资源的头部信息，避免传输body数据的浪费。  
+  + 比如要想检查一个文件是否存在，只要发个HEAD请求就可以了，没有必要把整个文件都取下来。  
+  + 也可以用于检查文件是否有最新版本，服务器会在响应头里把文件的修改时间传回来。
+
++ POST：向资源提交数据，相当于写入或上传数据；相当于insert，不是幂等操作
++ PUT：类似 POST；相当于update，是幂等操作
++ DELETE：删除资源；
++ CONNECT：建立特殊的连接隧道；
++ OPTIONS：列出可对资源实行的方法；
++ TRACE：追踪请求 - 响应的传输路径。
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 ## 1.4. HTTP报文格式
@@ -97,7 +126,14 @@ RFC把状态码分为五类，有41个状态码
 4XX：客户端错误，请求报文有误  
 5XX：服务器错误。  
 
-
+HTTP组件库选型
+在 Java 生态中，虽然有数不清的 HTTP client lib 组件库，但是大体可以分为这三类：
++ JDK 自带的 HttpURLConnection 标准库；  
+使用 HttpURLConnection 发起 HTTP 请求最大的优点是不需要引入额外的依赖，但是使用起来非常繁琐，也缺乏连接池管理、域名机械控制等特性支持。在 Java 9 中，官方在标准库中引入了一个 high level、支持 HTTP/2 的 HttpClient. 
++ Apache HttpComponents HttpClient, 以及基于该库的 wrapper, 如 Unirest.  
+Apache HttpComponents HttpClient 是最佳的 HTTP Client library 选择。但这个库当前还不支持 HTTP/2，支持 HTTP/2 的版本还处于 beta 阶段（2018.09.23），因此并不适合用于 Android APP 中使用。
++ 非基于 Apache HttpComponents HttpClient， 大量重写应用层代码的 HTTP client 组件库，典型代表是 OkHttp.  
+由于当前 Apache HttpComponents HttpClient 版本并不支持 HTTP/2, 而 HTTP/2 对于移动客户端而言，无论是从握手延迟、响应延迟，还是资源开销看都有相当吸引力。因此这就给了高层次封装且支持 HTTP/2 的 http client lib 足够的生存空间。其中最典型的要数OkHttp.
 
 
 ## HTTP连接
