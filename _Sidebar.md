@@ -1,6 +1,7 @@
 ## 锁
 * [Java内存]
 * [synchronized](https://github.com/janetanswer/base/wiki/synchronized)
+* [Reentrantlock]
 
 ## 设计模式
 
