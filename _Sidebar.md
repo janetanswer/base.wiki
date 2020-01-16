@@ -1,3 +1,7 @@
+## 锁
+* [Java内存]
+* [synchronized](https://github.com/janetanswer/base/wiki/synchronized)
+
 ## 设计模式
 
 ## HTTP
