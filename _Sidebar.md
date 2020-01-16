@@ -1,3 +1,9 @@
+## Java基础
+
+## 数据结构
+
+## 算法
+
 ## 锁
 * [Java内存]
 * [synchronized](https://github.com/janetanswer/base/wiki/synchronized)
