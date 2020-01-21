@@ -1,7 +1,11 @@
 # 1. 介绍
 + java.util.concurrent这个包中很多并发工具类：ReentrantLock、CountDownLatch, CyclicBarrier, Semaphore等的实现都依赖AbstractQueuedSynchronizer。
 
+
 # 2. 代码分析
+## 2.1 内部类Node
+
+## 2.2 实现原理
 + AQS的成员变量只有三个，分别是同步队列头结点引用，同步队列尾结点引用以及同步状态。
 ```
     /**
