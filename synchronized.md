@@ -1,5 +1,4 @@
-# 1. synchronized
-## 1.1 synchronized定义
+# 1 synchronized定义
 + 内置锁是JVM提供的最便捷的线程同步工具，在代码块或方法声明上添加synchronized关键字即可使用内置锁。使用内置锁能够简化并发模型；随着JVM的升级，几乎不需要修改代码，就可以直接享受JVM在内置锁上的优化成果。
 + java代码层级：  
 synchronize(o);  
@@ -9,9 +8,9 @@ monitorexit;
 
 
 
-## 1.2 synchronized相关锁
-### 1.2.1CAS(Compare-and-Swap)(自旋/自旋锁)
-### 定义 
+# 2 synchronized相关锁
+## 2.1CAS(Compare-and-Swap)(自旋/自旋锁)
+## 定义 
 + cas(v,a,b) 判断内存中的变量v是否值为a，如果是，就将值替换为b，返回true；如果不是，返回false，继续自旋。
 + java并发包中许多Atomic类的底层都使用了CAS。
 ```diff
@@ -36,11 +35,11 @@ public final int getAndAddInt(Object var1, long var2, int var4) {
 
 + ABA问题：如果内存地址V初次读取的值是A，在CAS等待期间它的值曾经被改成了B，后来又被改回为A，那CAS操作就会误认为它从来没有被改变过。使用带版本号的原子引用AtomicStampedRefence<V>可以解决
 
-## 1.3 synchronized锁升级过程  
+# 3 synchronized锁升级过程  
 JDK11：初始化就是偏向锁  
 JDK8：初始化是无锁：无锁->偏向锁->轻量级锁（自旋锁->重量级锁
  
-### 1.3.1 JVM层级锁升级代码过程
+## 3.1 JVM层级锁升级代码过程
 monitorenter调用后：
 ```
  if (UseBiasedLocking) {
@@ -57,12 +56,12 @@ ObjectSynchronizer::inflate(THREAD, obj())->enter(THREAD);
 ```
 inflate：如果轻量级锁失败，膨胀为重量级锁
 
-### 1.3.1 内存加锁过程(markword)
+## 3.2 内存加锁过程(markword)
 markword第一个字节的最低三位用于表示锁状态，一位是偏向锁，两位是普通锁位，具体可参见:brightstar-java-thread::MemoryLayout.java
 
 
 
-## 1.4 JVM相关配置
+# 4 JVM相关配置
 + 偏向锁默认4s开启。JVM虚拟机在启动的时候，有一些syn代码是需要竞争的，偏向锁是适用于竞争较少的场景。
 可以通过以下配置控制时延,只要开启这个参数配置，对象新建的时候就开启偏向锁
 ```
@@ -70,6 +69,4 @@ markword第一个字节的最低三位用于表示锁状态，一位是偏向锁
 ```
 
 
-
-# Reentrantlock
 
