@@ -12,7 +12,7 @@
 * 锁
     * [Java内存]
     * [synchronized](https://github.com/janetanswer/base/wiki/synchronized)
-    * [Reentrantlock]
+    * [Reentrantlock](https://github.com/janetanswer/base/wiki/ReentrantLock)
 * [Java 线程基础知识](https://github.com/janetanswer/base/wiki/Java-%E7%BA%BF%E7%A8%8B%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86) 
 * [Java 多线程开发](https://github.com/janetanswer/base/wiki/3.-Java-%E5%A4%9A%E7%BA%BF%E7%A8%8B%E5%BC%80%E5%8F%91)
 
