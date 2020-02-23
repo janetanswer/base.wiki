@@ -13,7 +13,7 @@
     * [CAS](https://github.com/janetanswer/base/wiki/CAS)
     * [park/unpark](https://github.com/janetanswer/base/wiki/Park-Unpark)
     * [AbstractQueuedSynchronizer](https://github.com/janetanswer/base/wiki/AbstractQueuedSynchronizer)
-* 并发锁  
+* [多线程对象同步](https://github.com/janetanswer/base/wiki/%E7%BA%BF%E7%A8%8B%E5%AE%89%E5%85%A8%E6%80%A7-%E5%90%8C%E6%AD%A5) 
     * [synchronized](https://github.com/janetanswer/base/wiki/synchronized)
     * [Reentrantlock](https://github.com/janetanswer/base/wiki/ReentrantLock)
 * [Java 线程基础知识](https://github.com/janetanswer/base/wiki/Java-%E7%BA%BF%E7%A8%8B%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86) 
